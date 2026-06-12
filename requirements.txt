@@ -1,0 +1,22 @@
+# 智慧校园视频笔记工具 - 依赖清单
+
+# 平台爬取
+playwright>=1.40.0
+httpx>=0.25.0
+beautifulsoup4>=4.12.0
+
+# 视频/音频处理
+# ffmpeg 需要单独安装，不在 pip 依赖中
+
+# 语音识别（本地模式需要，讯飞模式不需要）
+# faster-whisper>=0.10.0  # 取消注释以启用本地 Whisper（需要 PyTorch + CUDA）
+
+# 笔记生成
+python-docx>=1.1.0
+Jinja2>=3.1.0
+Markdown>=3.5.0
+
+# 配置与工具
+PyYAML>=6.0
+rich>=13.0.0
+websocket-client>=1.6.0

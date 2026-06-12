@@ -1,0 +1,51 @@
+# 智慧校园视频笔记工具 - 配置文件
+
+# 平台地址（扫码登录，无需填写账号密码）
+auth:
+  url: "https://ncut.smartclass.cn/"
+
+# 输出路径
+output:
+  markdown: "docx/"   # Markdown 笔记输出目录
+  docx: "docx/"       # Word 笔记输出目录
+
+# ASR 语音识别配置
+asr:
+  backend: "xfyun"            # 识别后端：local（本地模型）| api（云端 API）| xfyun（讯飞）
+  language: "zh"              # 识别语言
+
+  # --- 本地模式配置（backend: local 时生效）---
+  model: ""                     # 本地模型路径，如 D:/models/faster-whisper-large-v3
+  device: "cuda"              # 推理设备：auto/cpu/cuda
+  compute_type: "float16"     # 计算精度：int8/float16/float32
+
+  # --- 讯飞模式配置（backend: xfyun 时生效）---
+  # 申请地址：https://www.xfyun.cn/ → 控制台 → 创建应用 → 语音听写
+  xfyun_app_id: ""            # 讯飞 APPID
+  xfyun_api_key: ""           # 讯飞 APIKey
+  xfyun_api_secret: ""        # 讯飞 APISecret
+                              # 也可通过环境变量：XFYUN_APP_ID / XFYUN_API_KEY / XFYUN_API_SECRET
+
+  # --- 云端 API 模式配置（backend: api 时生效）---
+  api_provider: "groq"        # 服务商：groq / openai / deepseek
+  api_key: ""                 # API Key，也可通过环境变量设置（推荐）
+  api_model: ""               # 模型名，留空使用默认值
+
+# LLM 笔记整理配置（使用大语言模型修正 ASR 错误、结构化笔记）
+llm:
+  enabled: true               # 是否启用 LLM 整理（关闭则使用规则整理）
+  provider: "deepseek"        # 服务商：groq / openai / deepseek
+  api_key: ""                 # DeepSeek API Key，也可设环境变量 DEEPSEEK_API_KEY
+  model: "deepseek-chat"      # 模型名（deepseek-chat / deepseek-reasoner）
+  base_url: ""                # 自定义 API 地址，留空使用默认
+
+# 运行时数据
+data:
+  cache: "data/cache/"        # ASR 缓存目录
+  videos: "data/videos/"      # 临时视频目录
+  state: "data/state.json"    # 增量处理状态文件
+
+# 日志
+logging:
+  level: "INFO"               # 日志级别：DEBUG/INFO/WARNING/ERROR
+  file: "data/app.log"        # 日志文件路径
