@@ -48,35 +48,40 @@ def extract_audio(video_path: str, output_path: str = None, sample_rate: int = 1
         logger.info("音频已存在，跳过提取: %s", output_path)
         return output_path
 
-    logger.info("开始提取音频: %s", video_path[:80])
+    logger.info("开始提取音频")
 
-    cmd = [
-        "ffmpeg", "-y",
+    # 先写临时文件，成功后再替换缓存，避免失败时留下半截 WAV 被下次误用。
+    temp_output = output_path[:-4] + ".partial.wav" if output_path.lower().endswith(".wav") else output_path + ".partial.wav"
+    cmd = ["ffmpeg", "-y"]
+
+    # HTTP 协议选项属于输入选项，必须放在对应的 -i 前面。
+    if is_url:
+        cmd.extend([
+            "-reconnect", "1",
+            "-reconnect_streamed", "1",
+            "-reconnect_delay_max", "5",
+        ])
+
+    cmd.extend([
         "-i", video_path,
         "-vn",                    # 不要视频
         "-acodec", "pcm_s16le",   # 16bit PCM
         "-ar", str(sample_rate),  # 采样率
         "-ac", "1",               # 单声道
-    ]
-
-    # 网络流需要额外参数
-    if is_url:
-        cmd.extend([
-            "-reconnect", "1",              # 断线重连
-            "-reconnect_streamed", "1",
-            "-reconnect_delay_max", "5",
-        ])
-
-    cmd.append(output_path)
+        temp_output,
+    ])
 
     try:
-        result = subprocess.run(
+        subprocess.run(
             cmd,
             check=True,
             capture_output=True,
             text=True,
             timeout=1800,  # 30分钟超时（长视频）
         )
+        if not os.path.isfile(temp_output) or os.path.getsize(temp_output) <= 44:
+            raise RuntimeError("ffmpeg 未生成有效音频文件。")
+        os.replace(temp_output, output_path)
         logger.info("音频提取完成: %s", output_path)
         return output_path
 
@@ -87,7 +92,13 @@ def extract_audio(video_path: str, output_path: str = None, sample_rate: int = 1
             "  或从 https://ffmpeg.org/download.html 下载"
         )
     except subprocess.CalledProcessError as e:
-        raise RuntimeError(f"ffmpeg 提取音频失败:\n{e.stderr}")
+        raise RuntimeError("ffmpeg 提取音频失败，请检查视频流是否可访问及 ffmpeg 是否正常。") from e
+    finally:
+        if os.path.exists(temp_output):
+            try:
+                os.remove(temp_output)
+            except OSError:
+                logger.warning("无法清理未完成的临时音频文件")
 
 
 def get_audio_duration(audio_path: str) -> float:

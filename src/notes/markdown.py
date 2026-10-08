@@ -93,7 +93,8 @@ def _render_markdown(note: Note, course_name: str = "", teacher: str = "") -> st
 
     # 各章节内容
     for i, section in enumerate(note.sections, 1):
-        lines.append(f"## {section.title}")
+        time_text = f" [{'、'.join(section.time_ranges)}]" if section.time_ranges else ""
+        lines.append(f"## {section.title}{time_text}")
         lines.append("")
 
         # 关键要点
@@ -229,7 +230,9 @@ def _render_llm_markdown(note: LLMNote, course_name: str, teacher: str, raw_text
 
     # 各章节
     for i, section in enumerate(note.sections, 1):
-        lines.append(f"## {section['title']}")
+        time_ranges = section.get("time_ranges", [])
+        time_text = f" [{'、'.join(time_ranges)}]" if time_ranges else ""
+        lines.append(f"## {section['title']}{time_text}")
         lines.append("")
 
         # 要点

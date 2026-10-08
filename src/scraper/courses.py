@@ -117,7 +117,7 @@ class CourseExplorer:
                 score += 1000
 
             candidates.append((score, url, items))
-            logger.debug("候选 API: %s (%d条, score=%d)", url[:80], len(items), score)
+            logger.debug("发现课程数据候选接口（%d 条，匹配分数 %d）", len(items), score)
 
         if not candidates:
             return []
@@ -125,7 +125,7 @@ class CourseExplorer:
         # 选最高分
         candidates.sort(key=lambda x: x[0], reverse=True)
         _, best_url, best_items = candidates[0]
-        logger.debug("选用 API: %s", best_url[:80])
+        logger.debug("已选择课程数据接口")
 
         courses = []
         for item in best_items:
@@ -335,7 +335,7 @@ class CourseExplorer:
                 score += 1000
 
             candidates.append((score, url, items, total))
-            logger.debug("候选视频 API: %s (%d条, total=%d)", url[:80], len(items), total)
+            logger.debug("发现视频数据候选接口（%d 条，共 %d 条）", len(items), total)
 
         if not candidates:
             return []
@@ -397,7 +397,7 @@ class CourseExplorer:
                     if len(videos) >= total:
                         break
                 except Exception as e:
-                    logger.debug("获取第 %d 页失败: %s", pn, e)
+                    logger.debug("获取第 %d 页失败（%s）", pn, type(e).__name__)
                     break
 
         return videos

@@ -13,6 +13,8 @@ beautifulsoup4>=4.12.0
 
 # 笔记生成
 python-docx>=1.1.0
+latex2mathml>=3.78.1,<4       # LaTeX 转 MathML，供学习讲义的可编辑公式使用
+mathml2omml==0.0.2            # MathML 转 Word 原生 OMML 公式
 Jinja2>=3.1.0
 Markdown>=3.5.0
 

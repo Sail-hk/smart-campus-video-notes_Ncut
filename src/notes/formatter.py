@@ -16,6 +16,7 @@ class NoteSection:
     title: str                              # 章节标题
     content: str                            # 章节内容
     key_points: list[str] = field(default_factory=list)  # 要点列表
+    time_ranges: list[str] = field(default_factory=list)  # 来源时间范围 HH:MM:SS–HH:MM:SS
 
 
 @dataclass
@@ -24,6 +25,8 @@ class Note:
     title: str                              # 笔记标题
     sections: list[NoteSection] = field(default_factory=list)
     raw_text: str = ""                      # 原始文本（备份）
+    summary: str = ""
+    key_terms: list[dict[str, str]] = field(default_factory=list)
 
 
 def format_note(
@@ -70,6 +73,28 @@ def format_note(
             key_points=_extract_key_points(text),
         ))
 
+    return note
+
+
+def format_transcript_note(transcript, video_title: str = "", teacher: str = "",
+                          max_chars: int = 18000) -> Note:
+    """按原始片段分块走规则整理，时间范围来自真实转写片段。"""
+    from src.notes.cleaner import clean_transcript
+    from src.notes.llm_formatter import _make_chunks, format_time
+
+    chunks = _make_chunks(transcript, max_chars)
+    note = Note(title=video_title or "课堂笔记", raw_text=transcript.text)
+    for chunk in chunks:
+        cleaned = clean_transcript(chunk.text) or chunk.text
+        part = format_note(cleaned, video_title=video_title, teacher=teacher)
+        ranges = []
+        if chunk.start is not None and chunk.end is not None:
+            ranges.append(f"{format_time(chunk.start)}–{format_time(chunk.end)}")
+        for section in part.sections:
+            section.time_ranges = ranges
+            note.sections.append(section)
+    if not note.sections:
+        note.sections.append(NoteSection("原始转写", transcript.text))
     return note
 
 

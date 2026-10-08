@@ -72,7 +72,8 @@ class VideoDownloader:
             page.close()
 
         if video_urls:
-            logger.info("获取到视频地址: %s", video_urls[0][:80])
+            video_urls = sorted(video_urls, key=self._url_priority)
+            logger.info("已获取视频流地址（候选 %d 个）", len(video_urls))
             return video_urls[0]
 
         raise RuntimeError(f"无法获取视频 '{video.title}' 的播放地址")
@@ -95,8 +96,22 @@ class VideoDownloader:
                 matches = re.findall(pattern, html)
                 urls.extend(matches)
         except Exception as e:
-            logger.debug("从页面源码提取视频地址失败: %s", e)
-        return list(set(urls))
+            logger.debug("从页面源码提取视频地址失败（%s）", type(e).__name__)
+        return sorted(set(urls), key=self._url_priority)
+
+    @staticmethod
+    def _url_priority(url: str) -> int:
+        """优先选完整播放清单或文件，避免误用单个 HLS 分片。"""
+        path = url.lower().split("?", 1)[0]
+        if path.endswith(".m3u8"):
+            return 0
+        if path.endswith(".mp4"):
+            return 1
+        if path.endswith(".flv"):
+            return 2
+        if path.endswith(".ts"):
+            return 3
+        return 4
 
     def download(self, video: Video, filename: str = None) -> str:
         """下载视频文件
